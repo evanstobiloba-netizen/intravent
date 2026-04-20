@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ServiceDivision {
+  TECH
+  SOLAR
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum ProductCategory {
+  SOFTWARE
+  AI_TOOL
+  TEMPLATE
+  COURSE
+  CONSULTATION
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id              String         @id @default(cuid())
+  name            String
+  email           String
+  businessName    String?
+  businessType    String?
+  serviceInterest ServiceDivision
+  message         String?
+  source          String?        @default("website")
+  status          LeadStatus    @default(NEW)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Service {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  description String
+  division    ServiceDivision
+  icon        String?
+  order       Int            @default(0)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model CaseStudy {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  client      String
+  division    ServiceDivision
+  summary     String
+  problem     String
+  solution    String
+  results     String
+  tools       String[]       @default([])
+  image       String?
+  isPublished Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Post {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  excerpt     String?
+  content     String
+  coverImage  String?
+  category    String
+  tags        String[]    @default([])
+  author      String?
+  readTime    Int?
+  status      PostStatus  @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  publishedAt DateTime?
+}
+
+model Product {
+  id          String          @id @default(cuid())
+  name        String
+  slug        String          @unique
+  description String
+  shortDesc   String?
+  price       Decimal        @db.Decimal(10, 2)
+  salePrice   Decimal?       @db.Decimal(10, 2)
+  category    ProductCategory
+  features    String[]        @default([])
+  images      String[]        @default([])
+  demoUrl     String?
+  downloadUrl String?
+  status     ProductStatus  @default(ACTIVE)
+  featured   Boolean        @default(false)
+  downloads   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Partner {
+  id        String   @id @default(cuid())
+  name      String
+  logo      String?
+  website   String?
+  category  String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
